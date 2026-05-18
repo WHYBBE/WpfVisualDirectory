@@ -38,6 +38,8 @@ public partial class MainWindow : Window
             PaletteCombo.Items.Add(p.Name);
         PaletteCombo.SelectedIndex = 0;
 
+        ThemeCombo.SelectedIndex = 0;
+
         var args = Environment.GetCommandLineArgs();
         if (args.Length > 1 && Directory.Exists(args[1]))
         {
@@ -128,6 +130,20 @@ public partial class MainWindow : Window
         RenderCurrent();
     }
 
+    private void ThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeCombo.SelectedItem is ComboBoxItem selectedItem)
+        {
+            Application.Current.ThemeMode = selectedItem.Content.ToString() switch
+            {
+                "Light" => ThemeMode.Light,
+                "Dark" => ThemeMode.Dark,
+                _ => ThemeMode.System
+            };
+            Treemap.InvalidateVisual();
+        }
+    }
+
     private void UpdateBreadcrumb()
     {
         BreadcrumbPanel.Children.Clear();
@@ -149,8 +165,8 @@ public partial class MainWindow : Window
                 var sep = new TextBlock
                 {
                     Text = " \u203A ",
-                    Foreground = (Brush)FindResource("TextSecondary"),
-                    FontSize = 14,
+                    Style = (Style)FindResource("BodyTextBlockStyle"),
+                    Foreground = (Brush)FindResource("TextFillColorSecondaryBrush"),
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 BreadcrumbPanel.Children.Add(sep);
@@ -159,13 +175,14 @@ public partial class MainWindow : Window
             var isLast = i == segments.Count - 1;
             var btn = new Button
             {
-                Style = (Style)FindResource("BreadcrumbButton"),
                 Content = segments[i].Name,
                 Tag = segments[i].Item,
+                Padding = new Thickness(6, 2, 6, 2),
+                Cursor = System.Windows.Input.Cursors.Hand,
                 FontWeight = isLast ? FontWeights.SemiBold : FontWeights.Normal,
                 Foreground = isLast
-                    ? (Brush)FindResource("TextPrimary")
-                    : (Brush)FindResource("Accent")
+                    ? (Brush)FindResource("TextFillColorPrimaryBrush")
+                    : (Brush)FindResource("AccentTextFillColorPrimaryBrush")
             };
             btn.Click += BreadcrumbClick;
             BreadcrumbPanel.Children.Add(btn);

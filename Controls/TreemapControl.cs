@@ -33,28 +33,74 @@ public class TreemapControl : FrameworkElement
     public event Action<TreemapNode?>? NodeHovered;
 
     private readonly List<(Rect Rect, TreemapNode Node)> _hitList = [];
-    private readonly Pen _borderPen = new(new SolidColorBrush(Color.FromRgb(255, 255, 255)), 1.5);
-    private readonly Pen _hoverBorderPen = new(new SolidColorBrush(Color.FromRgb(2, 136, 209)), 3);
-    private readonly Pen _innerBorderPen = new(new SolidColorBrush(Color.FromArgb(80, 0, 0, 0)), 0.5);
-    private readonly Typeface _typeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-    private readonly Typeface _typefaceBold = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+    private readonly Typeface _typeface = new(new FontFamily("Segoe UI Variable, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
+    private readonly Typeface _typefaceBold = new(new FontFamily("Segoe UI Variable, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+
+    private bool IsDarkTheme()
+    {
+        try
+        {
+            var app = Application.Current;
+            if (app?.ThemeMode == ThemeMode.Dark) return true;
+            if (app?.ThemeMode == ThemeMode.Light) return false;
+
+            if (Application.Current?.MainWindow?.Background is SolidColorBrush bgBrush)
+            {
+                var c = bgBrush.Color;
+                return c.R + c.G + c.B < 384;
+            }
+        }
+        catch { }
+
+        return false;
+    }
+
+    private Brush GetBackgroundBrush()
+    {
+        try
+        {
+            return (Brush)FindResource("ApplicationBackgroundBrush");
+        }
+        catch { }
+
+        return IsDarkTheme()
+            ? new SolidColorBrush(Color.FromRgb(32, 32, 32))
+            : new SolidColorBrush(Color.FromRgb(243, 243, 243));
+    }
+
+    private Pen GetBorderPen(int depth)
+    {
+        var dark = IsDarkTheme();
+        return depth == 0
+            ? new Pen(new SolidColorBrush(dark ? Color.FromRgb(60, 60, 60) : Color.FromRgb(255, 255, 255)), 1.5)
+            : new Pen(new SolidColorBrush(Color.FromArgb(60, 128, 128, 128)), 0.5);
+    }
+
+    private Pen GetHoverBorderPen()
+    {
+        try
+        {
+            var brush = (Brush)FindResource("ControlStrokeColorDefaultBrush");
+            var accentBrush = (Brush)FindResource("AccentFillColorDefaultBrush");
+            return new Pen(accentBrush, 2.5);
+        }
+        catch { }
+
+        return new Pen(new SolidColorBrush(Color.FromRgb(0, 120, 212)), 2.5);
+    }
 
     protected override void OnRender(DrawingContext dc)
     {
         _hitList.Clear();
 
-        var bg = new LinearGradientBrush(
-            Color.FromRgb(238, 238, 244),
-            Color.FromRgb(245, 245, 250),
-            90);
-        dc.DrawRectangle(bg, null, new Rect(0, 0, RenderSize.Width, RenderSize.Height));
+        dc.DrawRectangle(GetBackgroundBrush(), null, new Rect(0, 0, RenderSize.Width, RenderSize.Height));
 
         if (Nodes == null) return;
 
-        RenderNodes(dc, Nodes, 0);
+        RenderNodes(dc, Nodes);
     }
 
-    private void RenderNodes(DrawingContext dc, List<TreemapNode> nodes, int parentDepth)
+    private void RenderNodes(DrawingContext dc, List<TreemapNode> nodes)
     {
         foreach (var node in nodes)
         {
@@ -62,7 +108,7 @@ public class TreemapControl : FrameworkElement
 
             if (node.Children.Count > 0)
             {
-                RenderNodes(dc, node.Children, node.Depth);
+                RenderNodes(dc, node.Children);
             }
         }
     }
@@ -85,21 +131,29 @@ public class TreemapControl : FrameworkElement
             : baseColor;
 
         var hasChildren = node.Children.Count > 0;
-        var pen = isHovered ? _hoverBorderPen : (node.Depth == 0 ? _borderPen : _innerBorderPen);
+        var pen = isHovered ? GetHoverBorderPen() : GetBorderPen(node.Depth);
 
         if (isHovered && node.Depth > 0)
         {
             var glowRect = rect;
             glowRect.Inflate(1, 1);
-            dc.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(Color.FromArgb(40, 2, 136, 209)), 3), glowRect);
+            try
+            {
+                var accentBrush = (Brush)FindResource("AccentFillColorDefaultBrush");
+                dc.DrawRectangle(Brushes.Transparent, new Pen(accentBrush, 3), glowRect);
+            }
+            catch
+            {
+                dc.DrawRectangle(Brushes.Transparent, new Pen(new SolidColorBrush(Color.FromArgb(40, 0, 120, 212)), 3), glowRect);
+            }
         }
 
         var innerRect = new Rect(rect.X + 0.75, rect.Y + 0.75, rect.Width - 1.5, rect.Height - 1.5);
+        var dark = IsDarkTheme();
 
         if (hasChildren)
         {
             var headerH = Math.Min(20, rect.Height * 0.25);
-            var headerRect = new Rect(innerRect.X, innerRect.Y, innerRect.Width, headerH);
             var bodyRect = new Rect(innerRect.X, innerRect.Y + headerH, innerRect.Width, innerRect.Height - headerH);
 
             var headerGrad = new LinearGradientBrush(
@@ -109,8 +163,8 @@ public class TreemapControl : FrameworkElement
             dc.DrawRectangle(headerGrad, pen, innerRect);
 
             var bodyGrad = new LinearGradientBrush(
-                Color.FromRgb((byte)Math.Max(color.R - 30, 0), (byte)Math.Max(color.G - 30, 0), (byte)Math.Max(color.B - 30, 0)),
-                Color.FromRgb((byte)Math.Max(color.R - 45, 0), (byte)Math.Max(color.G - 45, 0), (byte)Math.Max(color.B - 45, 0)),
+                Color.FromRgb((byte)Math.Max(color.R - (dark ? 15 : 30), 0), (byte)Math.Max(color.G - (dark ? 15 : 30), 0), (byte)Math.Max(color.B - (dark ? 15 : 30), 0)),
+                Color.FromRgb((byte)Math.Max(color.R - (dark ? 30 : 45), 0), (byte)Math.Max(color.G - (dark ? 30 : 45), 0), (byte)Math.Max(color.B - (dark ? 30 : 45), 0)),
                 90);
             dc.DrawRectangle(bodyGrad, null, bodyRect);
 

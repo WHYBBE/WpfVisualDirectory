@@ -8,110 +8,76 @@
         mc:Ignorable="d"
         Title="VisualDirectory" Height="720" Width="1100"
         WindowStartupLocation="CenterScreen"
-        Background="#FFF5F5FA">
+        ResizeMode="CanResizeWithGrip">
 
-    <Window.Resources>
-        <SolidColorBrush x:Key="BgDark" Color="#FFF5F5FA"/>
-        <SolidColorBrush x:Key="BgPanel" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="Accent" Color="#FF0288D1"/>
-        <SolidColorBrush x:Key="AccentDim" Color="#FFE1F0FA"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#FF1A1A2E"/>
-        <SolidColorBrush x:Key="TextSecondary" Color="#FF6B6B80"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#FFE0E0EA"/>
-
-        <Style x:Key="BreadcrumbButton" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="6,2"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <TextBlock x:Name="tb" Text="{TemplateBinding Content}"
-                                   Foreground="{TemplateBinding Foreground}"
-                                   Padding="{TemplateBinding Padding}"/>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="tb" Property="TextDecorations" Value="Underline"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ToolBarButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource AccentDim}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="14,6"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource Accent}"/>
-                                <Setter Property="Foreground" Value="#FFFFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
-    <Grid Margin="0">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+        <Border Grid.Row="0" Background="{DynamicResource ControlFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
+                Padding="16,8">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Left" Text="VisualDirectory" FontSize="18" FontWeight="Bold"
-                           Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,24,0"
-                           FontFamily="Segoe UI"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ToolBarButton}" Content="Select Folder"
-                                Click="SelectFolderClick" Margin="8,0,0,0"/>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ToolBarButton}" Content="Refresh"
-                                Click="RefreshClick" Margin="8,0,0,0" x:Name="RefreshBtn"/>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                    <TextBlock FontFamily="{StaticResource SymbolThemeFontFamily}" Text="&#xE8B7;"
+                               FontSize="20" Margin="0,0,8,0"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                    <TextBlock Text="VisualDirectory" Style="{StaticResource SubtitleTextBlockStyle}"
+                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right" Style="{DynamicResource AccentButtonStyle}"
+                        Click="SelectFolderClick" Margin="8,0,0,0" Padding="16,6">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource SymbolThemeFontFamily}" Text="&#xE8DA;"
+                                   FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Select Folder" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button DockPanel.Dock="Right" Click="RefreshClick" Margin="8,0,0,0" x:Name="RefreshBtn" Padding="12,6">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource SymbolThemeFontFamily}" Text="&#xE72C;"
+                                   FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <ComboBox DockPanel.Dock="Right" x:Name="PaletteCombo" Width="120" Margin="8,0,0,0"
-                          FontSize="12" SelectionChanged="PaletteChanged"/>
+                          SelectionChanged="PaletteChanged"/>
+                <ComboBox DockPanel.Dock="Right" x:Name="ThemeCombo" Width="130" Margin="8,0,0,0"
+                          SelectionChanged="ThemeChanged">
+                    <ComboBoxItem Content="Use system setting"/>
+                    <ComboBoxItem Content="Light"/>
+                    <ComboBoxItem Content="Dark"/>
+                </ComboBox>
                 <TextBlock DockPanel.Dock="Right" x:Name="StatusText" Text="No folder selected"
-                           Foreground="{StaticResource TextSecondary}" FontSize="12"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                            VerticalAlignment="Center" Margin="0,0,16,0"/>
             </DockPanel>
         </Border>
 
         <!-- Breadcrumb -->
-        <Border Grid.Row="1" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="0,0,0,1" Padding="16,6">
+        <Border Grid.Row="1" Background="{DynamicResource ControlFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
+                Padding="16,6">
             <StackPanel x:Name="BreadcrumbPanel" Orientation="Horizontal"/>
         </Border>
 
         <!-- Treemap -->
-        <ctrl:TreemapControl Grid.Row="2" x:Name="Treemap" Margin="0"/>
+        <ctrl:TreemapControl Grid.Row="2" x:Name="Treemap"/>
 
         <!-- Status bar -->
-        <Border Grid.Row="3" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="0,1,0,0" Padding="16,5">
+        <Border Grid.Row="3" Background="{DynamicResource ControlFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"
+                Padding="16,5">
             <Grid>
-                <TextBlock x:Name="HoverInfo" Text="" Foreground="{StaticResource TextSecondary}"
-                           FontSize="12" VerticalAlignment="Center"/>
-                <TextBlock x:Name="TotalInfo" Text="" Foreground="{StaticResource TextSecondary}"
-                           FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                <TextBlock x:Name="HoverInfo" Text=""
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="TotalInfo" Text=""
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center" HorizontalAlignment="Right"/>
             </Grid>
         </Border>
     </Grid>
