@@ -15,12 +15,28 @@ public partial class MainWindow : Window
     private readonly Stack<FolderItem> _navStack = new();
     private CancellationTokenSource? _cts;
 
+    private static readonly (string Name, Color Base)[] Palettes =
+    [
+        ("Ocean", Color.FromRgb(79, 195, 247)),
+        ("Sunset", Color.FromRgb(255, 112, 67)),
+        ("Forest", Color.FromRgb(102, 187, 106)),
+        ("Violet", Color.FromRgb(149, 117, 205)),
+        ("Amber", Color.FromRgb(255, 179, 0)),
+        ("Rose", Color.FromRgb(236, 64, 122)),
+        ("Teal", Color.FromRgb(38, 166, 154)),
+        ("Slate", Color.FromRgb(96, 125, 139)),
+    ];
+
     public MainWindow()
     {
         InitializeComponent();
         Treemap.NodeClicked += OnNodeClicked;
         Treemap.NodeHovered += OnNodeHovered;
         SizeChanged += (_, _) => RenderCurrent();
+
+        foreach (var p in Palettes)
+            PaletteCombo.Items.Add(p.Name);
+        PaletteCombo.SelectedIndex = 0;
 
         var args = Environment.GetCommandLineArgs();
         if (args.Length > 1 && Directory.Exists(args[1]))
@@ -99,8 +115,17 @@ public partial class MainWindow : Window
         var rect = new Rect(4, 4, w - 8, h - 8);
         var visibleChildren = _current.Children.Where(c => c.Size > 0).ToList();
 
-        var nodes = SquarifiedTreemap.Layout(visibleChildren, rect, Color.FromRgb(79, 195, 247));
+        var nodes = SquarifiedTreemap.Layout(visibleChildren, rect, SelectedPaletteBase);
         Treemap.Nodes = nodes;
+    }
+
+    private Color SelectedPaletteBase => PaletteCombo.SelectedIndex >= 0
+        ? Palettes[PaletteCombo.SelectedIndex].Base
+        : Palettes[0].Base;
+
+    private void PaletteChanged(object sender, SelectionChangedEventArgs e)
+    {
+        RenderCurrent();
     }
 
     private void UpdateBreadcrumb()
